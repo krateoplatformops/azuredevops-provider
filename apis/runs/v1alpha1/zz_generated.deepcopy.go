@@ -348,6 +348,19 @@ func (in *RunStatus) DeepCopyInto(out *RunStatus) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.Result != nil {
+		in, out := &in.Result, &out.Result
+		*out = new(string)
+		**out = **in
+	}
+	if in.CreatedDate != nil {
+		in, out := &in.CreatedDate, &out.CreatedDate
+		*out = (*in).DeepCopy()
+	}
+	if in.FinishedDate != nil {
+		in, out := &in.FinishedDate, &out.FinishedDate
+		*out = (*in).DeepCopy()
+	}
 	if in.Url != nil {
 		in, out := &in.Url, &out.Url
 		*out = new(string)

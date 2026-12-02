@@ -146,14 +146,7 @@ func (e *external) Observe(ctx context.Context, mg resource.Managed) (reconciler
 
 	cr.SetConditions(rtv1.Available())
 
-	cr.Status.Id = helpers.IntPtr(*run.Id)
-	cr.Status.PipelineId = helpers.IntPtr(pipelineId)
-	cr.Status.State = helpers.StringPtr(*run.State)
-	cr.Status.Url = helpers.StringPtr(*run.Url)
-
-	//if err := e.kube.Update(ctx, cr); err != nil {
-	//	return reconciler.ExternalObservation{}, err
-	//}
+	setRunStatus(cr, run, pipelineId)
 
 	return reconciler.ExternalObservation{
 		ResourceExists:   true,
@@ -225,10 +218,7 @@ func (e *external) Create(ctx context.Context, mg resource.Managed) error {
 	runId := fmt.Sprintf("%d", helpers.Int(run.Id))
 	meta.SetExternalName(cr, runId)
 
-	cr.Status.Id = helpers.IntPtr(*run.Id)
-	cr.Status.PipelineId = helpers.IntPtr(pipelineId)
-	cr.Status.State = helpers.StringPtr(*run.State)
-	cr.Status.Url = helpers.StringPtr(*run.Url)
+	setRunStatus(cr, run, pipelineId)
 
 	if err := e.kube.Update(ctx, cr); err != nil {
 		return err
