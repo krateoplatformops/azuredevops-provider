@@ -91,7 +91,23 @@ type RunStatus struct {
 
 	PipelineId *int `json:"pipelineId,omitempty"`
 
+	// State of the Run as reported by Azure DevOps
+	// (unknown, inProgress, canceling, completed).
 	State *string `json:"state,omitempty"`
+
+	// Result of the Run as reported by Azure DevOps
+	// (unknown, succeeded, failed, canceled).
+	// It is set only once the run has completed.
+	// +optional
+	Result *string `json:"result,omitempty"`
+
+	// CreatedDate: when the Run was queued.
+	// +optional
+	CreatedDate *metav1.Time `json:"createdDate,omitempty"`
+
+	// FinishedDate: when the Run finished (only set for completed runs).
+	// +optional
+	FinishedDate *metav1.Time `json:"finishedDate,omitempty"`
 
 	// URL of the Run
 	Url *string `json:"url,omitempty"`
@@ -101,7 +117,9 @@ type RunStatus struct {
 //+kubebuilder:subresource:status
 //+kubebuilder:resource:scope=Cluster,categories={krateo,azuredevops}
 //+kubebuilder:printcolumn:name="ID",type="string",JSONPath=".status.id"
-//+kubebuilder:printcolumn:name="URL",type="string",JSONPath=".status.url"
+//+kubebuilder:printcolumn:name="STATE",type="string",JSONPath=".status.state"
+//+kubebuilder:printcolumn:name="RESULT",type="string",JSONPath=".status.result"
+//+kubebuilder:printcolumn:name="URL",type="string",JSONPath=".status.url",priority=10
 //+kubebuilder:printcolumn:name="READY",type="string",JSONPath=".status.conditions[?(@.type=='Ready')].status"
 //+kubebuilder:printcolumn:name="SYNCED",type="string",JSONPath=".status.conditions[?(@.type=='Synced')].status",priority=10
 
