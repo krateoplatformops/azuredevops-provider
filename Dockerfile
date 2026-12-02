@@ -15,6 +15,9 @@ WORKDIR /src
 
 COPY go.mod go.mod
 COPY go.sum go.sum
+# github.com/lucasepe/httplib is no longer available on GitHub nor on proxy.golang.org:
+# fall back to goproxy.cn, which still caches it. Integrity is guaranteed by go.sum.
+ENV GOPROXY=https://proxy.golang.org,https://goproxy.cn,direct
 # cache deps before building and copying source so that we don't need to re-download as much
 # and so that source changes don't invalidate our downloaded layer
 RUN go mod download
