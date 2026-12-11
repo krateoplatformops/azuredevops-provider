@@ -224,12 +224,13 @@ func (e *external) Update(ctx context.Context, mg resource.Managed) error {
 	}
 
 	endpoint, err := asAzureDevopsServiceEndpoint(ctx, e.kube, &ref, cr, *observed)
-	refBackup := endpoint.ServiceEndpointProjectReferences
-	endpoint.ServiceEndpointProjectReferences = observed.ServiceEndpointProjectReferences
 	if err != nil {
 		return err
 	}
-	if !endpoints.EqualResourceData(endpoint, observed) {
+	desiredRefs := endpoint.ServiceEndpointProjectReferences
+	mergedRefs, aliasChanged := endpoints.MergeShareAliases(observed.ServiceEndpointProjectReferences, desiredRefs)
+	endpoint.ServiceEndpointProjectReferences = mergedRefs
+	if !endpoints.EqualResourceData(endpoint, observed) || aliasChanged {
 		_, err := endpoints.Update(ctx, e.azCli, endpoints.UpdateOptions{
 			EndpointId:   helpers.String(cr.Status.Id),
 			Organization: ref.Organization,
@@ -240,7 +241,7 @@ func (e *external) Update(ctx context.Context, mg resource.Managed) error {
 		}
 	}
 
-	endpointReferences := getRefDiff(refBackup, observed.ServiceEndpointProjectReferences)
+	endpointReferences := getRefDiff(desiredRefs, observed.ServiceEndpointProjectReferences)
 	if len(endpointReferences) > 0 {
 		_, err = endpoints.ShareServiceEndpoint(ctx, e.azCli, endpoints.ShareOptions{
 			Organization: ref.Organization,
